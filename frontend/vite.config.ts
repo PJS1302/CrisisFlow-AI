@@ -13,6 +13,8 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
     strictPort: true,
+    // allow proxied preview hosts (e2b.app etc.) as well as localhost
+    allowedHosts: true,
     proxy: {
       "/api": { target: BACKEND_URL, changeOrigin: true },
       "/ws": { target: BACKEND_URL, ws: true, changeOrigin: true },

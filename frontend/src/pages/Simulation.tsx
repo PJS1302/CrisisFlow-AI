@@ -162,7 +162,7 @@ export default function Simulation() {
             {result.recommendations_after.slice(0, 6).map((r, i) => (
               <div key={i} className="rounded border border-slate-800 p-3">
                 <p className={`font-mono text-[11px] font-bold ${r.priority === "CRITICAL" ? "text-red-400" : "text-orange-400"}`}>
-                  {r.priority} · {r.type}
+                  {r.priority} · {r.recommendation_type}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-200">{r.action}</p>
                 <p className="mt-1 text-[11px] text-slate-500">{r.reason}</p>

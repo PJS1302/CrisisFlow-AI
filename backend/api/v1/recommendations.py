@@ -21,7 +21,7 @@ def list_recommendations(limit: int = Query(50, le=200),
                       .limit(limit)).all()
     return {"recommendations": [{
         "id": r.id, "timestamp": r.timestamp.isoformat(),
-        "zone_id": r.zone_id, "type": r.recommendation_type,
+        "zone_id": r.zone_id, "recommendation_type": r.recommendation_type,
         "priority": r.priority, "action": r.action, "reason": r.reason,
         "expected_impact": r.expected_impact, "status": r.status,
     } for r in rows]}

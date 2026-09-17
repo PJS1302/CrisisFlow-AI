@@ -95,7 +95,30 @@ def generate(snapshot: dict, risks: dict[str, dict],
             "expected_impact": "baseline vigilance",
         })
 
-    # priority order for display
+    # CRITICAL overall zone risk is itself an action trigger
+    for zone_id, r in risks.items():
+        if r["overall"] >= 80:
+            top = max(r["contributions"].items(), key=lambda kv: kv[1])
+            recs.append({
+                "zone_id": zone_id,
+                "recommendation_type": "EMERGENCY_PROTOCOL",
+                "priority": "CRITICAL",
+                "action": f"Activate emergency protocol for Zone {zone_id}",
+                "reason": (f"zone risk {r['overall']:.0f} (CRITICAL); largest "
+                           f"contributor {top[0]} +{top[1]}"),
+                "expected_impact": "coordinated multi-agency response",
+            })
+
+    # dedupe identical actions, keep highest-priority ordering
+    seen_actions: set[str] = set()
+    unique: list[dict] = []
+    for rec in recs:
+        key = f"{rec['recommendation_type']}|{rec['action']}"
+        if key in seen_actions:
+            continue
+        seen_actions.add(key)
+        unique.append(rec)
+
     order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-    recs.sort(key=lambda r: order[r["priority"]])
-    return recs[:12]
+    unique.sort(key=lambda r: order[r["priority"]])
+    return unique[:12]

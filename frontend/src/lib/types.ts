@@ -67,7 +67,7 @@ export interface Recommendation {
   id?: number;
   timestamp?: string;
   zone_id?: string | null;
-  type: string;
+  recommendation_type: string;
   priority: string;
   action: string;
   reason: string;
@@ -78,7 +78,7 @@ export interface Recommendation {
 export interface Anomaly {
   zone_id?: string | null;
   hospital_id?: number;
-  type: string;
+  recommendation_type: string;
   observed: number;
   expected: number;
   score: number;

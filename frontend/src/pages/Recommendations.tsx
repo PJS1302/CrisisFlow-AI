@@ -52,7 +52,7 @@ export default function Recommendations() {
                 {r.priority}
               </span>
               <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-400">
-                {r.type}
+                {r.recommendation_type}
               </span>
               {r.zone_id && (
                 <span className="font-mono text-[11px] text-cyan-400">Zone {r.zone_id}</span>

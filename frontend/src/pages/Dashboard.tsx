@@ -131,7 +131,7 @@ export default function Dashboard() {
           {topRec ? (
             <div>
               <p className={`font-mono text-xs font-bold ${PRIORITY_COLORS[topRec.priority]}`}>
-                {topRec.priority} · {topRec.type}
+                {topRec.priority} · {topRec.recommendation_type}
               </p>
               <p className="mt-2 text-sm font-semibold text-slate-200">{topRec.action}</p>
               <p className="mt-2 text-xs leading-relaxed text-slate-400">{topRec.reason}</p>
