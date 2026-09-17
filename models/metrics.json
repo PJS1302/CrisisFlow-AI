@@ -1,0 +1,230 @@
+{
+  "congestion": {
+    "task": "congestion_prediction",
+    "label": "congestion_level > 0.65 within 15-30 min",
+    "features": [
+      "vehicle_count",
+      "average_speed",
+      "congestion_lag1",
+      "congestion_ma3",
+      "rainfall",
+      "humidity",
+      "wind_speed",
+      "incident_count_15m",
+      "hour_sin",
+      "hour_cos",
+      "is_rush",
+      "dow"
+    ],
+    "rows": 24174,
+    "positive_rate": 0.0545,
+    "candidates": {
+      "heuristic_baseline": {
+        "accuracy": 0.9044,
+        "precision": 0.302,
+        "recall": 0.5522,
+        "f1": 0.3905,
+        "roc_auc": null
+      },
+      "logistic_regression": {
+        "accuracy": 0.9576,
+        "precision": 0.68,
+        "recall": 0.444,
+        "f1": 0.5372,
+        "roc_auc": 0.8975
+      },
+      "random_forest": {
+        "accuracy": 0.9514,
+        "precision": 0.5609,
+        "recall": 0.5672,
+        "f1": 0.564,
+        "roc_auc": 0.881
+      },
+      "xgboost": {
+        "accuracy": 0.9526,
+        "precision": 0.6021,
+        "recall": 0.4291,
+        "f1": 0.5011,
+        "roc_auc": 0.8674
+      }
+    },
+    "selected": "random_forest",
+    "selection_rationale": "highest ROC-AUC among candidates with recall >= heuristic baseline; accuracy alone was not used. Decision thresholds tuned for F1 on a held-out calibration slice, never on the test split.",
+    "decision_thresholds": {
+      "logistic_regression": 0.25,
+      "random_forest": 0.275,
+      "xgboost": 0.3
+    },
+    "global_importance": [
+      {
+        "feature": "average_speed",
+        "importance": 0.2796
+      },
+      {
+        "feature": "congestion_lag1",
+        "importance": 0.1986
+      },
+      {
+        "feature": "congestion_ma3",
+        "importance": 0.1413
+      },
+      {
+        "feature": "vehicle_count",
+        "importance": 0.1018
+      },
+      {
+        "feature": "hour_cos",
+        "importance": 0.0933
+      },
+      {
+        "feature": "hour_sin",
+        "importance": 0.0738
+      },
+      {
+        "feature": "rainfall",
+        "importance": 0.0562
+      },
+      {
+        "feature": "humidity",
+        "importance": 0.0555
+      }
+    ],
+    "metrics_extra": {
+      "r2_not_applicable": true
+    }
+  },
+  "demand": {
+    "task": "emergency_demand_forecast",
+    "label": "emergency requests in next 30 min (per zone)",
+    "features": [
+      "count_lag1",
+      "count_lag2",
+      "count_same_hour_yesterday",
+      "count_ma3",
+      "rainfall",
+      "congestion",
+      "incident_count",
+      "hour_sin",
+      "hour_cos",
+      "is_rush",
+      "is_weekend",
+      "dow"
+    ],
+    "rows": 4020,
+    "candidates": {
+      "seasonal_naive_baseline": {
+        "mae": 1.173,
+        "rmse": 1.622,
+        "mape": 72.19,
+        "r2": -0.6576
+      },
+      "ridge": {
+        "mae": 0.868,
+        "rmse": 1.128,
+        "mape": 40.76,
+        "r2": 0.198
+      },
+      "random_forest": {
+        "mae": 0.876,
+        "rmse": 1.144,
+        "mape": 40.7,
+        "r2": 0.1755
+      },
+      "xgboost": {
+        "mae": 0.9,
+        "rmse": 1.16,
+        "mape": 43.78,
+        "r2": 0.1528
+      }
+    },
+    "selected": "ridge",
+    "selection_rationale": "lowest RMSE; beats seasonal-naive baseline by 30.5%",
+    "global_importance": [
+      {
+        "feature": "congestion",
+        "importance": 0.3009
+      },
+      {
+        "feature": "is_rush",
+        "importance": 0.2184
+      },
+      {
+        "feature": "hour_cos",
+        "importance": 0.134
+      },
+      {
+        "feature": "rainfall",
+        "importance": 0.1339
+      },
+      {
+        "feature": "incident_count",
+        "importance": 0.0813
+      },
+      {
+        "feature": "count_ma3",
+        "importance": 0.0683
+      },
+      {
+        "feature": "count_lag1",
+        "importance": 0.0352
+      },
+      {
+        "feature": "count_same_hour_yesterday",
+        "importance": 0.0279
+      }
+    ]
+  },
+  "hospital": {
+    "task": "hospital_load_forecast",
+    "label": "emergency occupancy ratio 30-60 min ahead",
+    "features": [
+      "ratio_lag1",
+      "ratio_ma2",
+      "city_demand_30m",
+      "city_demand_60m",
+      "rainfall",
+      "congestion",
+      "hour_sin",
+      "hour_cos",
+      "dow"
+    ],
+    "rows": 6710,
+    "candidates": {
+      "persistence_baseline": {
+        "mae": 0.0092,
+        "rmse": 0.0126,
+        "mape": 2.35,
+        "r2": 0.8491
+      },
+      "ridge": {
+        "mae": 0.0299,
+        "rmse": 0.0363,
+        "mape": 7.88,
+        "r2": -0.2639
+      },
+      "random_forest": {
+        "mae": 0.0367,
+        "rmse": 0.0431,
+        "mape": 9.81,
+        "r2": -0.7786
+      },
+      "xgboost": {
+        "mae": 0.037,
+        "rmse": 0.0435,
+        "mape": 9.91,
+        "r2": -0.8138
+      }
+    },
+    "selected": "persistence_baseline",
+    "selection_rationale": "no ML candidate beat persistence by >=5%; kept the honest baseline",
+    "global_importance": []
+  },
+  "anomaly": {
+    "task": "anomaly_detection",
+    "model": "IsolationForest",
+    "n_estimators": 100,
+    "contamination": 0.03,
+    "note": "score_samples used as combined score; statistical zone/hour rules remain the primary explainable layer"
+  },
+  "trained_at": "2026-09-17T02:16:28.294701+00:00"
+}

@@ -44,6 +44,10 @@ services:
       CORS_ORIGINS: http://localhost:5173
     ports:
       - "8000:8000"
+    volumes:
+      # trained artifacts (metrics.json + models); regenerate with
+      # python scripts/generate_history.py && python scripts/train_models.py
+      - ./models:/app/models:ro
     depends_on:
       postgres:
         condition: service_healthy

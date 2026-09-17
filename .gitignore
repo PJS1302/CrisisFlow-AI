@@ -24,11 +24,9 @@ node_modules/
 frontend/dist/
 *.local
 
-# --- ML artifacts (trained models are reproducible from code) ---
+# --- ML artifacts: committed for demo-readiness (ADR-013) ---
+# regenerate any time: python scripts/generate_history.py && python scripts/train_models.py
 models/*.pkl
-models/*.joblib
-models/*.json
-!models/.gitkeep
 
 # --- Notebooks ---
 .ipynb_checkpoints/
