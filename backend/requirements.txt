@@ -1,0 +1,22 @@
+# CrisisFlow AI — backend runtime dependencies.
+# Kept minimal in Phase 1; each build phase adds exactly what it needs.
+# Install: pip install -r backend/requirements.txt
+
+# Web framework + ASGI server (Phase 1)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+
+# Configuration (Phase 1)
+pydantic>=2.8
+pydantic-settings>=2.4
+
+# Database layer (Phase 1 skeleton; ORM models arrive in Phase 2)
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2          # PostgreSQL driver used by docker compose
+
+# --- Added by later phases (kept here as a roadmap, uncommented when used) ---
+# pandas, numpy                     Phase 4-5 (pipeline, analytics)
+# scikit-learn, xgboost, shap       Phase 6-9, 18 (ML + explainability)
+# statsmodels                       Phase 7 (time-series baselines)
+# ortools                           Phase 11 (optimization)
+# redis                             Phase 14 (websocket pubsub scaling)

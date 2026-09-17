@@ -1,0 +1,4 @@
+# CrisisFlow AI — backend development & test dependencies.
+pytest>=8.0
+httpx>=0.27          # required by fastapi.testclient
+ruff>=0.6            # linting (optional locally, enforced in CI later)

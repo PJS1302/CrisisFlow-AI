@@ -1,0 +1,64 @@
+services:
+  # ------------------------------------------------------------
+  # PostgreSQL — persistent historical data store (Phase 2+)
+  # ------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: crisisflow
+      POSTGRES_PASSWORD: crisisflow   # dev-only credential, not a secret
+      POSTGRES_DB: crisisflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crisisflow -d crisisflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # ------------------------------------------------------------
+  # Redis — cache / real-time pubsub layer (Phase 14+)
+  # ------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  # ------------------------------------------------------------
+  # Backend — FastAPI app (API, simulator, ML, optimization)
+  # ------------------------------------------------------------
+  backend:
+    build: ./backend
+    environment:
+      ENVIRONMENT: development
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg://crisisflow:crisisflow@postgres:5432/crisisflow
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ------------------------------------------------------------
+  # Frontend — React + Vite command center (built, served by nginx)
+  # ------------------------------------------------------------
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

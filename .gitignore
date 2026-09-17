@@ -1,0 +1,39 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Databases (local dev artifacts) ---
+*.db
+*.sqlite3
+
+# --- Node / Frontend ---
+node_modules/
+frontend/dist/
+*.local
+
+# --- ML artifacts (trained models are reproducible from code) ---
+models/*.pkl
+models/*.joblib
+models/*.json
+!models/.gitkeep
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
