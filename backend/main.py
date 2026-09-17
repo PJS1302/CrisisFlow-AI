@@ -5,6 +5,7 @@ Run from the repository root:
 Interactive API docs: http://localhost:8000/docs
 """
 
+import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -13,33 +14,34 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend import __version__
 from backend.api.v1 import api_v1_router
+from backend.api.v1.ws import router as ws_router
 from backend.core.config import get_settings
 from backend.core.logging import configure_logging
 from backend.database.session import check_database_connection
+from backend.services.orchestrator import Orchestrator
 
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Log startup/shutdown state; later phases start the simulators here."""
     configure_logging(settings.log_level)
-    db_state = "ok" if check_database_connection() else "UNAVAILABLE"
-    import logging
+    logging.getLogger(__name__).info("CrisisFlow AI %s starting", __version__)
 
-    logging.getLogger(__name__).info(
-        "CrisisFlow AI %s starting | env=%s | db=%s | driver=%s",
-        __version__,
-        settings.environment,
-        db_state,
-        "sqlite" if settings.is_sqlite else "postgresql",
-    )
+    orch = Orchestrator()
+    app.state.orchestrator = orch
+    app.state.hub = orch.hub
+    if settings.environment != "test":
+        await orch.start()   # init_db + background simulation loop
+    else:
+        from backend.database.init_db import init_db
+        init_db()
     yield
+    await orch.stop()
     logging.getLogger(__name__).info("CrisisFlow AI shutting down")
 
 
 def create_app() -> FastAPI:
-    """Application factory."""
     app = FastAPI(
         title=settings.app_name,
         version=__version__,
@@ -61,10 +63,10 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
+    app.include_router(ws_router)  # /ws at app root (matches proxies)
 
     @app.get("/", tags=["system"])
     def root() -> dict:
-        """Service index: pointers to health and interactive docs."""
         return {
             "app": settings.app_name,
             "version": __version__,
